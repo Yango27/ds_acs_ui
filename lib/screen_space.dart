@@ -1,8 +1,23 @@
 import 'dart:async';
 
+import 'package:acs_ui/acs_header.dart';
+import 'package:acs_ui/action_errors.dart';
+import 'package:acs_ui/area_action.dart';
+import 'package:acs_ui/area_widgets.dart';
+import 'package:acs_ui/favorites.dart';
+import 'package:acs_ui/favorites_widgets.dart';
+import 'package:acs_ui/l10n.dart';
+import 'package:acs_ui/names.dart';
+import 'package:acs_ui/propped_banner.dart';
+import 'package:acs_ui/recent_areas.dart';
 import 'package:acs_ui/requests.dart';
+import 'package:acs_ui/search.dart';
+import 'package:acs_ui/sim_time.dart';
 import 'package:acs_ui/tree.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:logging/logging.dart';
+
+final Logger _logger = Logger('ScreenSpace');
 class ScreenSpace extends StatefulWidget {
   final String id;
   const ScreenSpace({super.key, required this.id});
@@ -18,6 +33,10 @@ class _StateScreenSpace extends State<ScreenSpace> {
     super.initState();
     futureTree = getTree(widget.id);
     _activateTimer();
+    // remember it as last accessed area. After the first frame: notifying during the build of
+    // the new screen would rebuild the drawer of the previous one in the middle of a build
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => RecentAreas.instance.visit(kindSpace, widget.id));
   }
 
   void _activateTimer() {
@@ -34,12 +53,27 @@ class _StateScreenSpace extends State<ScreenSpace> {
     super.dispose();
   }
 
-  Widget _buildRow(Door door, int index) {
-    return ListTile(
-      title: Text('D ${door.id}'),
-      trailing: Text('${door.state}, closed=${door.closed}'),
-    );
+  void _refresh() async {
+    futureTree = getTree(widget.id);
+    setState(() {});
   }
+
+  // sends an action to a door, shows an error if it couldn't be done, and refreshes
+  Future<void> _doorAction(String action, String doorId) async {
+    _logger.info("$action door $doorId");
+    final Map<String, dynamic> answer = await sendAction(action, doorId);
+    // remember the door in the recent list of the drawer, with its space to navigate there
+    RecentAreas.instance.visit(kindDoor, doorId, spaceId: widget.id);
+    if (!mounted) return; // the screen may have been closed while waiting
+    showActionResult(context, <dynamic>[answer], subject: placeName(context, nameDoor, doorId));
+    _refresh();
+  }
+
+  // locks or unlocks all the doors of this area, asking for confirmation first and showing
+  // the result (see area_action.dart)
+  Future<void> _areaAction(String action, int doorsTotal) => runAreaAction(context,
+      action: action, areaId: widget.id, doorsTotal: doorsTotal, onDone: _refresh);
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Tree>(
@@ -47,26 +81,56 @@ class _StateScreenSpace extends State<ScreenSpace> {
       builder: (context, snapshot) {
         // anonymous function
         if (snapshot.hasData) {
+          final Area root = snapshot.data!.root;
           return Scaffold(
-            appBar: AppBar(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              title: Text(snapshot.data!.root.id),
-              actions: <Widget>[
-                IconButton(icon: const Icon(Icons.home), onPressed: () {}
-                  // TODO go home page = root
+            body: Column(
+              children: <Widget>[
+                // back arrow, name (long press to rename), search, star, home and breadcrumbs
+                AcsHeader(
+                  leading: const BackButton(),
+                  title: GestureDetector(
+                    onLongPress: () => showRenameDialog(context, nameArea, root.id),
+                    child: PlaceName(nameArea, root.id),
+                  ),
+                  actions: <Widget>[
+                    const SearchButton(),
+                    FavoriteStar(Favorite(kindSpace, widget.id)),
+                    const HomeButton(),
+                  ],
+                  bottom: Breadcrumbs(areaId: widget.id),
                 ),
-                //TODO other actions
+                // strip, only while the time is simulated (sim_time.dart)
+                const TimeBanner(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                    children: <Widget>[
+                      // shortcut to the propped doors of this space, only if there is any
+                      ProppedDoorsBanner(
+                          doors: snapshot.data!.proppedDoors, currentAreaId: widget.id),
+                      AreaSummaryCard(
+                        area: root,
+                        kind: kindSpace,
+                        onAreaAction: (String action) => _areaAction(action, root.doorsTotal),
+                      ),
+                      if (root.children.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 28),
+                        SectionTitle(
+                            icon: Icons.door_front_door, text: tr(context, 'section.doors')),
+                        for (int i = 0; i < root.children.length; i++) ...<Widget>[
+                          if (i > 0) const SizedBox(height: 12),
+                          DoorCard(
+                            door: root.children[i] as Door,
+                            spaceId: widget.id,
+                            onAction: (String action) =>
+                                _doorAction(action, (root.children[i] as Door).id),
+                          ),
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
               ],
-            ),
-            body: ListView.separated(
-              // it's like ListView.builder() but better because it includes a separator between items
-              padding: const EdgeInsets.all(16.0),
-              itemCount: snapshot.data!.root.children.length,
-              itemBuilder: (BuildContext context, int i) =>
-                  _buildRow(snapshot.data!.root.children[i], i),
-              separatorBuilder: (BuildContext context, int index) =>
-              const Divider(),
             ),
           );
         } else if (snapshot.hasError) {
@@ -75,8 +139,8 @@ class _StateScreenSpace extends State<ScreenSpace> {
         // By default, show a progress indicator
         return Container(
             height: MediaQuery.of(context).size.height,
-            color: Colors.white,
-            child: Center(
+            color: Theme.of(context).colorScheme.surface, // white, or dark in dark mode
+            child: const Center(
               child: CircularProgressIndicator(),
             ));
       },

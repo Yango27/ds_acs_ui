@@ -30,8 +30,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # translations of the Material widgets (back button, menus...) to Spanish and Catalan
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
   http: ^1.1.0
+  # logs with named loggers and levels, like SLF4J + logback in the server (see main.dart)
+  logging: ^1.2.0
 
 
   # The following adds the Cupertino Icons font to your application.
