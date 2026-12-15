@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:acs_ui/acs_header.dart';
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/favorites_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/sim_time.dart';
+import 'package:acs_ui/widgets/acs_header.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/widgets/favorites_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/sim_time.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Screen with all the favorites, opened from the drawer, as in the prototype: a grid of cards
+// Screen with all the favorites, opened from the drawer: a grid of cards
 // (two per row) with the kind, the name, where it is and the current state of each favorite.
-// Separated from the drawer so that many favorites don't fill it.
+// Separated from the drawer.
 // Like the other screens, it's refreshed every 2 s, so the states are always the current ones
 class ScreenFavorites extends StatefulWidget {
   const ScreenFavorites({super.key});

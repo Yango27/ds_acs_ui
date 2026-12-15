@@ -1,10 +1,10 @@
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('ActionResult');
-// Shows the result of an action on a door or on the doors of an area, as in the prototype:
+// Shows the result of an action on a door or on the doors of an area:
 //  - serious errors (or an area where some doors couldn't do it): a dialog that must be closed
 //  - minor errors (the door was already as wanted) and success: a brief dark SnackBar
 
@@ -12,7 +12,7 @@ final Logger _logger = Logger('ActionResult');
 class _DoorError {
   final String doorId;
   final String action;
-  final String message; // translated
+  final String message;
   final String? serverMessage; // as sent by the server, to choose the icon of the dialog
   final bool serious;
 
@@ -21,10 +21,7 @@ class _DoorError {
 
 // Reads the answer of one door (the answer of /reader, or each element of requestsDoors in
 // the answer of /area). Returns null if the action was done.
-//  - done == false and actionError != null: the door couldn't do it in its current state,
-//    actionErrorLevel says if it's "serious" or "minor" (the door was already as wanted)
-//  - done == false and actionError == null: not authorized, always serious
-// The texts are translated: the action, and the messages of the server (see tr())
+// The texts are translated: the action, and the messages of the server
 _DoorError? _doorError(BuildContext context, Map<String, dynamic> answer) {
   // only when the server explicitly says it wasn't done
   if (answer['done'] != false) {

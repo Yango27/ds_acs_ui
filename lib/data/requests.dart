@@ -1,6 +1,6 @@
-import 'package:acs_ui/sim_time.dart';
-import 'package:acs_ui/users.dart';
-import 'package:acs_ui/utils.dart';
+import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/state/users.dart';
+import 'package:acs_ui/data/utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,12 +9,15 @@ import 'tree.dart';
 
 final Logger _logger = Logger('Requests');
 
+//different types of requests, to exchange information with the backend
+
 // address of the ACU web server (acs_students)
 const String baseUrl = "http://localhost:8080";
 
 // credential of the user chosen in ScreenUsers (users.dart), Ana (admin) by default
 String get credential => CurrentUser.instance.user.credential;
 
+//gets the building structure
 Future<Tree> getTree(String areaId) async {
   Uri uri = Uri.parse("$baseUrl/get_children?$areaId");
   final response = await http.get(uri);
@@ -33,6 +36,7 @@ Future<Tree> getTree(String areaId) async {
 }
 
 // returns the answer of the server for the door: authorized, done, actionError, reasons...
+// sends action for a given door
 Future<Map<String, dynamic>> sendAction(String action, String doorId) async{
   // real date and time, or the simulated one (sim_time.dart)
   DateTime date = SimulatedTime.instance.now();

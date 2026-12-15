@@ -1,7 +1,7 @@
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/screen_space.dart';
-import 'package:acs_ui/tree.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/screens/screen_space.dart';
+import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Shortcut to the propped doors inside the area of the current screen.

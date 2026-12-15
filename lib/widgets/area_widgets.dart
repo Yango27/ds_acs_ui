@@ -1,10 +1,10 @@
-import 'package:acs_ui/acs_theme.dart';
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/favorites_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/state_labels.dart';
-import 'package:acs_ui/tree.dart';
+import 'package:acs_ui/settings/acs_theme.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/widgets/favorites_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/widgets/state_labels.dart';
+import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Pieces of the screens of the areas (ScreenPartition and ScreenSpace), as in the prototype:

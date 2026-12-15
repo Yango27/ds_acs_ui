@@ -1,23 +1,25 @@
 import 'dart:async';
 
-import 'package:acs_ui/acs_header.dart';
-import 'package:acs_ui/action_errors.dart';
-import 'package:acs_ui/area_action.dart';
-import 'package:acs_ui/area_widgets.dart';
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/favorites_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/propped_banner.dart';
-import 'package:acs_ui/recent_areas.dart';
-import 'package:acs_ui/requests.dart';
-import 'package:acs_ui/search.dart';
-import 'package:acs_ui/sim_time.dart';
-import 'package:acs_ui/tree.dart';
+import 'package:acs_ui/widgets/acs_header.dart';
+import 'package:acs_ui/actions/action_errors.dart';
+import 'package:acs_ui/actions/area_action.dart';
+import 'package:acs_ui/widgets/area_widgets.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/widgets/favorites_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/widgets/propped_banner.dart';
+import 'package:acs_ui/state/recent_areas.dart';
+import 'package:acs_ui/data/requests.dart';
+import 'package:acs_ui/widgets/search.dart';
+import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('ScreenSpace');
+
+//defines how the screen of a space looks like
 class ScreenSpace extends StatefulWidget {
   final String id;
   const ScreenSpace({super.key, required this.id});

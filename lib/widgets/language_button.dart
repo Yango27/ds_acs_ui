@@ -1,4 +1,4 @@
-import 'package:acs_ui/l10n.dart';
+import 'package:acs_ui/settings/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 // AppBar button to choose the language of the app. The current one has a check mark

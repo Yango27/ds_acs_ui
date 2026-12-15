@@ -1,5 +1,5 @@
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/l10n.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/settings/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Color family of a state label, the colors are taken from the theme (acs_theme.dart),

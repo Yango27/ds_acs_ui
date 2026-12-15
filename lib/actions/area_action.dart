@@ -1,24 +1,21 @@
-import 'package:acs_ui/action_errors.dart';
-import 'package:acs_ui/area_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/requests.dart';
-import 'package:acs_ui/state_labels.dart';
-import 'package:acs_ui/tree.dart';
+import 'package:acs_ui/actions/action_errors.dart';
+import 'package:acs_ui/widgets/area_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/data/requests.dart';
+import 'package:acs_ui/widgets/state_labels.dart';
+import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('AreaAction');
 
 // Locks or unlocks the doors of an area. Used by the buttons of the card of the area in
-// ScreenPartition and ScreenSpace, that's why it's here and not repeated in both screens:
-//  1. if the area has no doors, only says so (there is nothing to lock)
-//  2. asks the server for the doors of the area and asks for confirmation with the dialog of
-//     the prototype: "Lock «Ground floor»? 4 doors will be locked.", and below a collapsed
-//     "Choose doors" to leave some of them out
-//  3. sends the request, only with the checked doors, and shows the result
-//     (errors, or a brief notice if everything was done)
-//  4. calls onDone, to refresh the screen
+// ScreenPartition and ScreenSpace, this shows the dialog of confirmation when unlocking/blocking
+// an entire area
+//  -if the area has no doors, only says so (there is nothing to lock)
+//  -asks the server for the doors of the area and asks for confirmation with the dialog:
+//  "Lock «Ground floor»? 4 doors will be locked.", and below a collapsed
 Future<void> runAreaAction(BuildContext context,
     {required String action,
     required String areaId,
@@ -170,6 +167,9 @@ class _AreaActionDialogState extends State<_AreaActionDialog> {
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle? body = text.bodyMedium?.copyWith(color: colors.onSurfaceVariant);
     return AlertDialog(
+      // the whole dialog scrolls when the list of doors is unfolded and doesn't fit in the
+      // window (e.g. the 9 doors of the building), the buttons stay always visible
+      scrollable: true,
       icon: Icon(widget.action == "lock" ? Icons.lock : Icons.lock_open),
       title: Text(trf(context, 'confirm.${widget.action}.title', {'area': widget.areaName})),
       content: SizedBox(
@@ -210,44 +210,36 @@ class _AreaActionDialogState extends State<_AreaActionDialog> {
                   onChanged: (_) => _toggleAll(),
                 ),
                 const Divider(height: 1),
-                // scrolls if the area has many doors (e.g. the whole building)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: <Widget>[
-                      for (final AreaDoor door in widget.doors)
-                        CheckboxListTile(
-                          value: _selected.contains(door.id),
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          // door icon and its name
-                          title: Row(
-                            children: <Widget>[
-                              Icon(Icons.door_front_door, size: 18, color: colors.onSurface),
-                              const SizedBox(width: 6),
-                              Flexible(child: PlaceName(nameDoor, door.id)),
-                            ],
-                          ),
-                          // between which two areas it is ("Exterior ⟷ Parking") and its
-                          // current state, to decide whether to leave it out
-                          subtitle: Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              if (door.from != null && door.to != null)
-                                DoorEnds(from: door.from!, to: door.to!, style: text.bodySmall)
-                              else
-                                PlaceName(nameArea, door.spaceId, style: text.bodySmall),
-                              StateChip(doorStyle(door.state, door.closed), compact: true),
-                            ],
-                          ),
-                          onChanged: (bool? checked) => _toggle(door, checked),
-                        ),
-                    ],
+                // all the doors, one under the other: the dialog scrolls if they don't fit
+                for (final AreaDoor door in widget.doors)
+                  CheckboxListTile(
+                    value: _selected.contains(door.id),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    // door icon and its name
+                    title: Row(
+                      children: <Widget>[
+                        Icon(Icons.door_front_door, size: 18, color: colors.onSurface),
+                        const SizedBox(width: 6),
+                        Flexible(child: PlaceName(nameDoor, door.id)),
+                      ],
+                    ),
+                    // between which two areas it is ("Exterior ⟷ Parking") and its
+                    // current state, to decide whether to leave it out
+                    subtitle: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        if (door.from != null && door.to != null)
+                          DoorEnds(from: door.from!, to: door.to!, style: text.bodySmall)
+                        else
+                          PlaceName(nameArea, door.spaceId, style: text.bodySmall),
+                        StateChip(doorStyle(door.state, door.closed), compact: true),
+                      ],
+                    ),
+                    onChanged: (bool? checked) => _toggle(door, checked),
                   ),
-                ),
               ],
             ),
           ],

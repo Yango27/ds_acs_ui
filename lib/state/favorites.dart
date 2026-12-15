@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
+//manages favorites, how it's defined and stored
 final Logger _logger = Logger('Favorites');
 
 // Kinds of favorite. Areas use the same names as the field 'class' of the server JSON

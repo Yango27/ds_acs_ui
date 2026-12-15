@@ -3,9 +3,7 @@ import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('ThemeSettings');
 
-// Light / dark mode chosen by the user: light (the default) or dark. There is no "system"
-// option, the app always starts in light mode until the user chooses the dark one.
-// Singleton: ThemeSettings.instance. Light every time the app starts.
+// Light / dark mode chosen by the user: light (the default) or dark.
 // MaterialApp listens to it and changes its themeMode
 class ThemeSettings extends ChangeNotifier {
   static final ThemeSettings instance = ThemeSettings._();

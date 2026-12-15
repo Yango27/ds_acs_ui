@@ -3,11 +3,7 @@ import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('Users');
 
-// Users of the backend, hardcoded for the demo, to show what each one can and cannot do.
-// IMPORTANT: they must match DirectoryUsers.java of the backend (acs_students). If a group
-// changes there, change it here too.
-// This is only a DESCRIPTION shown in ScreenUsers: who really allows or denies an action is
-// the backend, with the credential and the date / time sent in each request
+// Users of the backend, hardcoded.
 
 const List<String> allActions = <String>["open", "close", "lock", "unlock", "unlock_shortly"];
 

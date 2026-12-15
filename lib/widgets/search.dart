@@ -1,10 +1,10 @@
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/requests.dart';
-import 'package:acs_ui/screen_partition.dart';
-import 'package:acs_ui/screen_space.dart';
-import 'package:acs_ui/state_labels.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/data/requests.dart';
+import 'package:acs_ui/screens/screen_partition.dart';
+import 'package:acs_ui/screens/screen_space.dart';
+import 'package:acs_ui/widgets/state_labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 

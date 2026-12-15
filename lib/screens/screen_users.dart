@@ -1,11 +1,11 @@
-import 'package:acs_ui/acs_header.dart';
-import 'package:acs_ui/acs_theme.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/language_button.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/sim_time.dart';
-import 'package:acs_ui/state_labels.dart';
-import 'package:acs_ui/users.dart';
+import 'package:acs_ui/widgets/acs_header.dart';
+import 'package:acs_ui/settings/acs_theme.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/widgets/language_button.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/widgets/state_labels.dart';
+import 'package:acs_ui/state/users.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Screen to choose the user the app acts as, opened from "Change user" in the drawer.

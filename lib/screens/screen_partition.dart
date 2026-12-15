@@ -1,23 +1,24 @@
 import 'dart:async';
 
-import 'package:acs_ui/acs_header.dart';
-import 'package:acs_ui/app_drawer.dart';
-import 'package:acs_ui/area_action.dart';
-import 'package:acs_ui/area_widgets.dart';
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/favorites_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/propped_banner.dart';
-import 'package:acs_ui/recent_areas.dart';
-import 'package:acs_ui/requests.dart';
-import 'package:acs_ui/search.dart';
-import 'package:acs_ui/sim_time.dart';
-import 'package:acs_ui/screen_space.dart';
-import 'package:acs_ui/screen_users.dart';
-import 'package:acs_ui/tree.dart';
+import 'package:acs_ui/widgets/acs_header.dart';
+import 'package:acs_ui/widgets/app_drawer.dart';
+import 'package:acs_ui/actions/area_action.dart';
+import 'package:acs_ui/widgets/area_widgets.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/widgets/favorites_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/widgets/propped_banner.dart';
+import 'package:acs_ui/state/recent_areas.dart';
+import 'package:acs_ui/data/requests.dart';
+import 'package:acs_ui/widgets/search.dart';
+import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/screens/screen_space.dart';
+import 'package:acs_ui/screens/screen_users.dart';
+import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
 
+//defines how the screen of a partition looks like
 class ScreenPartition extends StatefulWidget {
   final String id;
 

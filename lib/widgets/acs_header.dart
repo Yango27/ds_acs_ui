@@ -1,8 +1,8 @@
-import 'package:acs_ui/acs_theme.dart';
-import 'package:acs_ui/area_paths.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/names.dart';
-import 'package:acs_ui/screen_partition.dart';
+import 'package:acs_ui/settings/acs_theme.dart';
+import 'package:acs_ui/data/area_paths.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/names.dart';
+import 'package:acs_ui/screens/screen_partition.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Header of the screens, as in the prototype: black block with the bottom corners rounded,

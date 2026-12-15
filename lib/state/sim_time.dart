@@ -1,17 +1,13 @@
-import 'package:acs_ui/l10n.dart';
+import 'package:acs_ui/settings/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('SimulatedTime');
 
 // Date and time sent to the server with each action: the real one, or a simulated one chosen
-// by the user. With a simulated time the demo can show the schedules of the users (e.g. on
-// a Sunday at 22:00 only the admin can do anything), whatever the real day of the demo.
-// The simulated time is fixed (it doesn't advance), so the case shown doesn't change in the
-// middle of the demo. The backend needs no change: it already receives the date and time
+// by the user.
 
 // Date / time shortcuts for the demo, each one shows a different case.
-// Fixed dates inside the period of the groups (Sep 2026 - Mar 2027), except the last one
 class TimePreset {
   final DateTime dateTime;
   final String? labelKey; // null: the label is the day and the hour, e.g. "Tue 10:00"

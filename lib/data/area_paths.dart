@@ -1,13 +1,10 @@
-import 'package:acs_ui/requests.dart';
+import 'package:acs_ui/data/requests.dart';
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('AreaPaths');
 
 // Where each area is inside the building: its parent, and the path from the building to it.
-// Used by the breadcrumbs of the header ("Building › Ground floor › Room 1") and by the
-// favorite cards (the place that contains them).
-// The tree of the building doesn't change while the server runs, so it is asked only once
-// (get_tree), the first time it is needed. Singleton: AreaPaths.instance
+// Used by the header ("Building › Ground floor › Room 1") and by the favorite
 class AreaPaths {
   static final AreaPaths instance = AreaPaths._();
 

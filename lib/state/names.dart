@@ -1,4 +1,4 @@
-import 'package:acs_ui/l10n.dart';
+import 'package:acs_ui/settings/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 
@@ -15,7 +15,7 @@ final Logger _logger = Logger('CustomNames');
 const String nameArea = "area";
 const String nameDoor = "door";
 
-// Names given by the user. Singleton: CustomNames.instance. Only kept while the app runs.
+// Names given by the user. Only kept while the app runs.
 // It's a ChangeNotifier: the PlaceName widgets listen to it, so a new name appears at once
 // in all the screens, the favorites and the drawer
 class CustomNames extends ChangeNotifier {

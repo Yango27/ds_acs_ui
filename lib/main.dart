@@ -1,8 +1,8 @@
-import 'package:acs_ui/acs_theme.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/screen_partition.dart';
-import 'package:acs_ui/theme_settings.dart';
-import 'package:acs_ui/users.dart';
+import 'package:acs_ui/settings/acs_theme.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/screens/screen_partition.dart';
+import 'package:acs_ui/settings/theme_settings.dart';
+import 'package:acs_ui/state/users.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:logging/logging.dart';

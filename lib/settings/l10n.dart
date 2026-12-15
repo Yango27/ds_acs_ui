@@ -11,7 +11,7 @@ const Map<String, String> appLanguages = {
 };
 const String defaultLanguage = 'en';
 
-// Language chosen by the user. Singleton: AppLanguage.instance.
+// Language chosen by the user.
 // English when the app starts. MaterialApp listens to it and changes its locale
 class AppLanguage extends ChangeNotifier {
   static final AppLanguage instance = AppLanguage._();
@@ -34,7 +34,7 @@ class AppLanguage extends ChangeNotifier {
   }
 }
 
-// Translates a key to the language of the app, see trOr.
+// Translates a key to the language of the app
 String tr(BuildContext context, String key) => trOr(context, key, key);
 
 // Like tr, replacing each {name} of the text by its value, e.g.

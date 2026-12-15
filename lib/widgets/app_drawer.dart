@@ -1,12 +1,12 @@
-import 'package:acs_ui/favorites.dart';
-import 'package:acs_ui/favorites_widgets.dart';
-import 'package:acs_ui/l10n.dart';
-import 'package:acs_ui/recent_areas.dart';
-import 'package:acs_ui/screen_favorites.dart';
-import 'package:acs_ui/screen_users.dart';
-import 'package:acs_ui/sim_time.dart';
-import 'package:acs_ui/theme_settings.dart';
-import 'package:acs_ui/users.dart';
+import 'package:acs_ui/state/favorites.dart';
+import 'package:acs_ui/widgets/favorites_widgets.dart';
+import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/state/recent_areas.dart';
+import 'package:acs_ui/screens/screen_favorites.dart';
+import 'package:acs_ui/screens/screen_users.dart';
+import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/settings/theme_settings.dart';
+import 'package:acs_ui/state/users.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Side menu of the app, only in the home screen (building), opened with the menu button of

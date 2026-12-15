@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Colors and theme of the app, taken from the Figma prototype (ACS Prototip): a monochrome
+// Colors and theme of the app: a monochrome
 // Material 3 palette (black, white and greys) where only the states have color:
 //   - orange (tertiary container): open door / an area with an open door
 //   - red (error container): locked

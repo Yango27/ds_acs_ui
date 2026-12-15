@@ -1,4 +1,4 @@
-import 'package:acs_ui/favorites.dart';
+import 'package:acs_ui/state/favorites.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
