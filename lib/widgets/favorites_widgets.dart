@@ -82,7 +82,7 @@ class _FavoriteTileState extends State<FavoriteTile> {
     _futureState = fetchFavoriteState(widget.favorite);
   }
 
-  // the screen that contains this tile is rebuilt every 2 s by its refresh timer,
+  // the screen that contains this tile has been rebuilt (e.g. after a reload or an action),
   // so we ask the server again for the current state
   @override
   void didUpdateWidget(covariant FavoriteTile oldWidget) {
@@ -138,31 +138,25 @@ class _FavoriteTileState extends State<FavoriteTile> {
 // Tap to open its screen
 class FavoriteCard extends StatefulWidget {
   final Favorite favorite;
+  // its current state, asked by ScreenFavorites (fetchFavoriteState). A new one with each
+  // reload: meanwhile the card keeps showing the last one
+  final Future<(StateStyle?, Door?)> state;
 
-  const FavoriteCard(this.favorite, {super.key});
+  const FavoriteCard(this.favorite, {super.key, required this.state});
 
   @override
   State<FavoriteCard> createState() => _FavoriteCardState();
 }
 
 class _FavoriteCardState extends State<FavoriteCard> {
-  late Future<(StateStyle?, Door?)> _futureState;
   late final Future<String?> _futureParent; // the tree doesn't change: asked once
 
   @override
   void initState() {
     super.initState();
-    _futureState = fetchFavoriteState(widget.favorite);
     _futureParent = widget.favorite.kind == kindDoor
         ? Future<String?>.value(null)
         : AreaPaths.instance.parentOf(widget.favorite.id);
-  }
-
-  // rebuilt every 2 s by the timer of ScreenFavorites: ask again for the state
-  @override
-  void didUpdateWidget(covariant FavoriteCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _futureState = fetchFavoriteState(widget.favorite);
   }
 
   @override
@@ -184,7 +178,7 @@ class _FavoriteCardState extends State<FavoriteCard> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FutureBuilder<(StateStyle?, Door?)>(
-            future: _futureState,
+            future: widget.state,
             builder: (BuildContext context, AsyncSnapshot<(StateStyle?, Door?)> state) {
               final Door? door = state.data?.$2;
               return Column(

@@ -7,7 +7,7 @@ abstract class Area{
   late String id;
   late List<dynamic> children;
   // summary of the doors inside, computed by the server:
-  // propped, open, locked, unlocked, partial or no_doors
+  // propped, unlocked_shortly, open, locked, unlocked, partial or no_doors
   late String state;
   // how many doors there are inside the area and how many are locked, computed by the server
   late int doorsTotal;

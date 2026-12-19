@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:acs_ui/screens/area_refresh.dart';
 import 'package:acs_ui/widgets/acs_header.dart';
 import 'package:acs_ui/actions/action_errors.dart';
 import 'package:acs_ui/actions/area_action.dart';
@@ -12,6 +11,7 @@ import 'package:acs_ui/widgets/propped_banner.dart';
 import 'package:acs_ui/state/recent_areas.dart';
 import 'package:acs_ui/data/requests.dart';
 import 'package:acs_ui/widgets/search.dart';
+import 'package:acs_ui/widgets/server_error.dart';
 import 'package:acs_ui/state/sim_time.dart';
 import 'package:acs_ui/data/tree.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,40 +27,23 @@ class ScreenSpace extends StatefulWidget {
   State<ScreenSpace> createState() => _StateScreenSpace();
 }
 
-class _StateScreenSpace extends State<ScreenSpace> {
-  late Future<Tree> futureTree;
-  late Timer _timer;
+// The loading of the space (futureTree) and when it's refreshed are in AreaRefresh
+// (area_refresh.dart), shared with ScreenPartition
+class _StateScreenSpace extends State<ScreenSpace> with AreaRefresh<ScreenSpace> {
+  @override
+  String get areaId => widget.id;
+
   @override
   void initState() {
-    super.initState();
-    futureTree = getTree(widget.id);
-    _activateTimer();
+    super.initState(); // AreaRefresh asks the server for the space
     // remember it as last accessed area. After the first frame: notifying during the build of
     // the new screen would rebuild the drawer of the previous one in the middle of a build
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => RecentAreas.instance.visit(kindSpace, widget.id));
   }
 
-  void _activateTimer() {
-    //each 2 seconds refreshes
-    _timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      futureTree = getTree(widget.id);
-      setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  void _refresh() async {
-    futureTree = getTree(widget.id);
-    setState(() {});
-  }
-
-  // sends an action to a door, shows an error if it couldn't be done, and refreshes
+  // sends an action to a door, shows an error if it couldn't be done, and refreshes: the
+  // change is in the server. After an unlock shortly, AreaRefresh asks again 12 s later
   Future<void> _doorAction(String action, String doorId) async {
     _logger.info("$action door $doorId");
     final Map<String, dynamic> answer = await sendAction(action, doorId);
@@ -68,13 +51,13 @@ class _StateScreenSpace extends State<ScreenSpace> {
     RecentAreas.instance.visit(kindDoor, doorId, spaceId: widget.id);
     if (!mounted) return; // the screen may have been closed while waiting
     showActionResult(context, <dynamic>[answer], subject: placeName(context, nameDoor, doorId));
-    _refresh();
+    refresh();
   }
 
   // locks or unlocks all the doors of this area, asking for confirmation first and showing
-  // the result (see area_action.dart)
+  // the result (see area_action.dart). Then it's refreshed
   Future<void> _areaAction(String action, int doorsTotal) => runAreaAction(context,
-      action: action, areaId: widget.id, doorsTotal: doorsTotal, onDone: _refresh);
+      action: action, areaId: widget.id, doorsTotal: doorsTotal, onDone: refresh);
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +70,8 @@ class _StateScreenSpace extends State<ScreenSpace> {
           return Scaffold(
             body: Column(
               children: <Widget>[
-                // back arrow, name (long press to rename), search, star, home and breadcrumbs
+                // back arrow, name (long press to rename), reload, search, star, home and
+                // breadcrumbs
                 AcsHeader(
                   leading: const BackButton(),
                   title: GestureDetector(
@@ -95,6 +79,7 @@ class _StateScreenSpace extends State<ScreenSpace> {
                     child: PlaceName(nameArea, root.id),
                   ),
                   actions: <Widget>[
+                    ReloadButton(onReload: refresh),
                     const SearchButton(),
                     FavoriteStar(Favorite(kindSpace, widget.id)),
                     const HomeButton(),
@@ -136,7 +121,8 @@ class _StateScreenSpace extends State<ScreenSpace> {
             ),
           );
         } else if (snapshot.hasError) {
-          return Text("${snapshot.error}");
+          // only if the first request fails: a failed refresh keeps the last data
+          return ServerErrorView(areaId: widget.id, onRetry: refresh);
         }
         // By default, show a progress indicator
         return Container(

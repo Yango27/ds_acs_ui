@@ -180,6 +180,55 @@ class HomeButton extends StatelessWidget {
   }
 }
 
+// Reload button of the header: asks the server again for what the screen shows, to see the
+// changes made by other users (the app doesn't ask periodically). While waiting, a small
+// spinner instead of the icon, and disabled so it's not pressed twice
+class ReloadButton extends StatefulWidget {
+  final Future<void> Function() onReload;
+
+  const ReloadButton({super.key, required this.onReload});
+
+  @override
+  State<ReloadButton> createState() => _ReloadButtonState();
+}
+
+class _ReloadButtonState extends State<ReloadButton> {
+  bool _loading = false;
+
+  Future<void> _reload() async {
+    setState(() => _loading = true);
+    try {
+      // the server is local and answers in a few ms: the spinner is kept a moment, so it's
+      // seen that the screen has been reloaded
+      await Future.wait(<Future<void>>[
+        widget.onReload(),
+        Future<void>.delayed(const Duration(milliseconds: 400)),
+      ]);
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: _loading
+          ? SizedBox(
+              width: 20,
+              height: 20,
+              // the color of the icons where it is: white in the header
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: IconTheme.of(context).color),
+            )
+          : const Icon(Icons.refresh),
+      tooltip: tr(context, 'reload'),
+      onPressed: _loading ? null : _reload,
+    );
+  }
+}
+
 // "🏠 Building › Ground floor › Room 1": where the current area is. The areas above it are
 // links (underlined), the current one is not. The path is asked once to AreaPaths; meanwhile
 // only the building and the current area are shown

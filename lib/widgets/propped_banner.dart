@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 // Shortcut to the propped doors inside the area of the current screen.
 // Shown only when there is at least one. The server sends them with get_children (field
 // propped_doors) and only the ones inside the requested area, so it appears only in the
-// screens of the areas that contain the door, and appears / disappears by itself with the
-// refresh every 2 s.
+// screens of the areas that contain the door, and appears / disappears each time the screen
+// is refreshed (see AreaRefresh in area_refresh.dart).
 // Solid red, the same color as the label "Propped" (StateTone.alarm), so a propped door is
 // never confused with an open one (orange).
 // Tapping a door opens the screen of its space, unless it's already the current screen

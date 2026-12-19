@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:acs_ui/screens/area_refresh.dart';
 import 'package:acs_ui/widgets/acs_header.dart';
 import 'package:acs_ui/widgets/app_drawer.dart';
 import 'package:acs_ui/actions/area_action.dart';
@@ -10,8 +9,8 @@ import 'package:acs_ui/settings/l10n.dart';
 import 'package:acs_ui/state/names.dart';
 import 'package:acs_ui/widgets/propped_banner.dart';
 import 'package:acs_ui/state/recent_areas.dart';
-import 'package:acs_ui/data/requests.dart';
 import 'package:acs_ui/widgets/search.dart';
+import 'package:acs_ui/widgets/server_error.dart';
 import 'package:acs_ui/state/sim_time.dart';
 import 'package:acs_ui/screens/screen_space.dart';
 import 'package:acs_ui/screens/screen_users.dart';
@@ -28,17 +27,18 @@ class ScreenPartition extends StatefulWidget {
   State<ScreenPartition> createState() => _ScreenPartitionState();
 }
 
-class _ScreenPartitionState extends State<ScreenPartition> {
-  late Future<Tree> futureTree;
-  late Timer _timer;
+// The loading of the area (futureTree) and when it's refreshed are in AreaRefresh
+// (area_refresh.dart), shared with ScreenSpace
+class _ScreenPartitionState extends State<ScreenPartition>
+    with AreaRefresh<ScreenPartition> {
+  @override
+  String get areaId => widget.id;
 
   bool get _isHome => widget.id == "building";
 
   @override
   void initState() {
-    super.initState();
-    futureTree = getTree(widget.id);
-    _activateTimer();
+    super.initState(); // AreaRefresh asks the server for the area
     // remember it as last accessed area (building is the home screen, it's not recorded).
     // After the first frame: notifying during the build of the new screen would rebuild the
     // drawer of the previous one in the middle of a build, and Flutter doesn't allow it
@@ -48,48 +48,23 @@ class _ScreenPartitionState extends State<ScreenPartition> {
     }
   }
 
-  void _activateTimer() {
-    //each 2 seconds refreshes
-    _timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      futureTree = getTree(widget.id);
-      setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  //the changes ocurrs in the server, that's why we need to refresh it, so the
-  //ui can show it
-  void _refresh() async {
-    futureTree = getTree(widget.id);
-    setState(() {});
-  }
-
   // locks or unlocks all the doors of this area, asking for confirmation first and showing
-  // the result (see area_action.dart)
+  // the result (see area_action.dart). The changes are in the server: then it's refreshed
   Future<void> _areaAction(String action, int doorsTotal) => runAreaAction(context,
-      action: action, areaId: widget.id, doorsTotal: doorsTotal, onDone: _refresh);
+      action: action, areaId: widget.id, doorsTotal: doorsTotal, onDone: refresh);
 
+  // coming back, AreaRefresh refreshes this screen (didPopNext)
   void _navigateDown(Area area) {
-    //https://stackoverflow.com/questions/49830553/how-to-go-back-and-refresh-the-previous-page-in-flutter?noredirect=1&lq=1
-    // but doing _refresh(); without then() after push may also work
     final Widget screen =
         area is Partition ? ScreenPartition(id: area.id) : ScreenSpace(id: area.id);
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (context) => screen))
-        .then((_) {
-      _refresh();
-    });
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (context) => screen));
   }
 
   // Header of the screen (acs_header.dart):
-  //  - home (building): menu button that opens the drawer, avatar of the current user, big
-  //    title, subtitle and the search bar
-  //  - the rest: back arrow, title, search, star to make the area favorite and home button
+  //  - home (building): menu button that opens the drawer, reload, avatar of the current user,
+  //    big title, subtitle and the search bar
+  //  - the rest: back arrow, title, reload, search, star to make the area favorite and home
+  //    button
   // Long press on the title to rename the area
   Widget _header(Area root) {
     final Widget title = GestureDetector(
@@ -109,7 +84,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
         ),
         title: title,
         // the current user, as an avatar at the top right corner (tap it to change it)
-        actions: const <Widget>[CurrentUserButton()],
+        actions: <Widget>[ReloadButton(onReload: refresh), const CurrentUserButton()],
         subtitle: Text(tr(context, 'app.subtitle')),
         bottom: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,6 +100,7 @@ class _ScreenPartitionState extends State<ScreenPartition> {
       leading: const BackButton(),
       title: title,
       actions: <Widget>[
+        ReloadButton(onReload: refresh),
         const SearchButton(),
         FavoriteStar(Favorite(kindPartition, widget.id)),
         const HomeButton(),
@@ -184,7 +160,8 @@ class _ScreenPartitionState extends State<ScreenPartition> {
             ),
           );
         } else if (snapshot.hasError) {
-          return Text("${snapshot.error}");
+          // only if the first request fails: a failed refresh keeps the last data
+          return ServerErrorView(areaId: widget.id, onRetry: refresh);
         }
         // By default, show a progress indicator
         return Container(

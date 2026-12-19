@@ -1,16 +1,22 @@
 import 'dart:async';
 
+import 'package:acs_ui/actions/action_errors.dart';
+import 'package:acs_ui/data/tree.dart';
+import 'package:acs_ui/screens/area_refresh.dart';
 import 'package:acs_ui/widgets/acs_header.dart';
 import 'package:acs_ui/state/favorites.dart';
 import 'package:acs_ui/widgets/favorites_widgets.dart';
 import 'package:acs_ui/settings/l10n.dart';
 import 'package:acs_ui/state/sim_time.dart';
+import 'package:acs_ui/widgets/state_labels.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Screen with all the favorites, opened from the drawer: a grid of cards
 // (two per row) with the kind, the name, where it is and the current state of each favorite.
 // Separated from the drawer.
-// Like the other screens, it's refreshed every 2 s, so the states are always the current ones
+// Like the other screens, it doesn't ask the server periodically: the states are asked when
+// it's opened, when it's visible again (coming back from a favorite), with the reload button,
+// and once more after 12 s if a favorite is unlocked shortly (see area_refresh.dart)
 class ScreenFavorites extends StatefulWidget {
   const ScreenFavorites({super.key});
 
@@ -18,21 +24,87 @@ class ScreenFavorites extends StatefulWidget {
   State<ScreenFavorites> createState() => _ScreenFavoritesState();
 }
 
-class _ScreenFavoritesState extends State<ScreenFavorites> {
-  late Timer _timer;
+class _ScreenFavoritesState extends State<ScreenFavorites> implements RouteAware {
+  // the state of each favorite, asked to the server. Key: kind/id
+  final Map<String, Future<(StateStyle?, Door?)>> _states =
+      <String, Future<(StateStyle?, Door?)>>{};
+  Timer? _shortlyTimer;
+
+  String _keyOf(Favorite f) => '${f.kind}/${f.id}';
 
   @override
   void initState() {
     super.initState();
-    // a rebuild makes each card ask the server again for its state (see FavoriteCard)
-    _timer = Timer.periodic(const Duration(seconds: 2), (_) => setState(() {}));
+    _askStates();
+    _afterLoading();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ModalRoute<dynamic>? route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      routeObserver.subscribe(this, route);
+    }
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    routeObserver.unsubscribe(this);
+    _shortlyTimer?.cancel();
     super.dispose();
   }
+
+  // a new request for the state of each favorite
+  void _askStates() {
+    _states.clear();
+    for (final Favorite f in Favorites.instance.all) {
+      _states[_keyOf(f)] = fetchFavoriteState(f);
+    }
+  }
+
+  // asks again for all the states. The cards keep showing the last ones meanwhile
+  Future<void> _reload() async {
+    setState(_askStates);
+    await _afterLoading();
+  }
+
+  // waits for the answers: a notice if the server didn't answer, and one more request later
+  // if a favorite is unlocked shortly
+  Future<void> _afterLoading() async {
+    bool failed = false;
+    bool shortlyUnlocked = false;
+    for (final Future<(StateStyle?, Door?)> future in _states.values.toList()) {
+      try {
+        final (StateStyle? style, Door? door) = await future;
+        if (door?.state == "unlocked_shortly" || style?.labelKey == "area.unlocked_shortly") {
+          shortlyUnlocked = true;
+        }
+      } catch (_) {
+        failed = true;
+      }
+    }
+    if (!mounted) return;
+    if (failed) {
+      showInfoMessage(context, tr(context, 'server.unreachable'));
+    }
+    if (shortlyUnlocked && !(_shortlyTimer?.isActive ?? false)) {
+      _shortlyTimer = Timer(afterShortlyUnlocked, _reload);
+    }
+  }
+
+  // coming back from the screen of a favorite: something may have changed there
+  @override
+  void didPopNext() => _reload();
+
+  @override
+  void didPush() {}
+
+  @override
+  void didPop() {}
+
+  @override
+  void didPushNext() {}
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +115,7 @@ class _ScreenFavoritesState extends State<ScreenFavorites> {
           AcsHeader(
             leading: const BackButton(),
             title: Text(tr(context, 'fav.title')),
-            actions: const <Widget>[HomeButton()],
+            actions: <Widget>[ReloadButton(onReload: _reload), const HomeButton()],
           ),
           const TimeBanner(),
           Expanded(
@@ -75,7 +147,13 @@ class _ScreenFavoritesState extends State<ScreenFavorites> {
                             for (final Favorite f in favorites)
                               SizedBox(
                                 width: width,
-                                child: FavoriteCard(f, key: ValueKey('${f.kind}/${f.id}')),
+                                child: FavoriteCard(
+                                  f,
+                                  // a favorite added meanwhile is asked the first time here
+                                  state: _states.putIfAbsent(
+                                      _keyOf(f), () => fetchFavoriteState(f)),
+                                  key: ValueKey(_keyOf(f)),
+                                ),
                               ),
                           ],
                         );

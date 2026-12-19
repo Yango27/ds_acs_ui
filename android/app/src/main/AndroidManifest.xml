@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- to talk with the ACU server (requests.dart); debug and profile already had it -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="acs_ui"
         android:name="${applicationName}"

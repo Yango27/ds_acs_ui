@@ -1,17 +1,17 @@
 import 'package:acs_ui/settings/acs_theme.dart';
 import 'package:acs_ui/settings/l10n.dart';
+import 'package:acs_ui/screens/area_refresh.dart';
 import 'package:acs_ui/screens/screen_partition.dart';
 import 'package:acs_ui/settings/theme_settings.dart';
 import 'package:acs_ui/state/users.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:logging/logging.dart';
 
 final Logger _logger = Logger('Main');
 
 // Logging of the app, like SLF4J + logback in the server: each file has its own Logger with a
 // name (the class or module), and the level of the root logger decides what is shown:
-//   Level.ALL / Level.FINE: everything, also each request to the server (every 2 s)
+//   Level.ALL / Level.FINE: everything, also each time a screen asks the server for its area
 //   Level.INFO: the actions of the user and their results (default)
 //   Level.WARNING: only the problems
 //   Level.OFF: nothing
@@ -56,6 +56,8 @@ class MyApp extends StatelessWidget {
       darkTheme: acsTheme(Brightness.dark),
       themeMode: ThemeSettings.instance.mode, // light, dark or system
       home: const ScreenPartition(id: "building"),
+      // tells each screen when it's visible again, to refresh it (area_refresh.dart)
+      navigatorObservers: <NavigatorObserver>[routeObserver],
       ),
     );
   }

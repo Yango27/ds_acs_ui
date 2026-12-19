@@ -11,8 +11,19 @@ final Logger _logger = Logger('Requests');
 
 //different types of requests, to exchange information with the backend
 
-// address of the ACU web server (acs_students)
-const String baseUrl = "http://localhost:8080";
+// address of the ACU web server (acs_students). By default the server of this computer; to use
+// another one, e.g. the server published with ngrok, run or build the app with
+//   flutter run --dart-define=ACU_URL=https://<domain>.ngrok-free.dev
+const String _acuUrl = String.fromEnvironment('ACU_URL', defaultValue: "http://localhost:8080");
+final String baseUrl =
+    _acuUrl.endsWith('/') ? _acuUrl.substring(0, _acuUrl.length - 1) : _acuUrl;
+
+// ngrok (free plan) answers browsers with a warning page instead of the JSON, unless the request
+// has this header. Only sent to ngrok: in a browser any extra header makes it ask the server first
+// with OPTIONS (CORS preflight), which the server answers (WebServer.makePreflightAnswer)
+final Map<String, String> _headers = baseUrl.contains('ngrok')
+    ? const <String, String>{'ngrok-skip-browser-warning': '1'}
+    : const <String, String>{};
 
 // credential of the user chosen in ScreenUsers (users.dart), Ana (admin) by default
 String get credential => CurrentUser.instance.user.credential;
@@ -20,10 +31,10 @@ String get credential => CurrentUser.instance.user.credential;
 //gets the building structure
 Future<Tree> getTree(String areaId) async {
   Uri uri = Uri.parse("$baseUrl/get_children?$areaId");
-  final response = await http.get(uri);
+  final response = await http.get(uri, headers: _headers);
   // response is NOT a Future because of await
   if (response.statusCode == 200) {
-    // fine: every 2 s for each screen, only shown with Level.FINE (see main.dart)
+    // fine: each time a screen loads or refreshes, only shown with Level.FINE (see main.dart)
     _logger.fine("$uri -> ${response.statusCode} ${response.body}");
     // If the server did return a 200 OK response, then parse the JSON.
     Map<String, dynamic> decoded = convert.jsonDecode(response.body);
@@ -46,7 +57,7 @@ Future<Map<String, dynamic>> sendAction(String action, String doorId) async{
     "$baseUrl/reader?credential=$credential"
         "&action=$action&datetime=$datetime&doorId=$doorId",
   );
-  final response = await http.get(uri);
+  final response = await http.get(uri, headers: _headers);
   // response is NOT a Future because of await
   if (response.statusCode == 200) {
   _logger.info("$uri -> ${response.body}");
@@ -62,7 +73,7 @@ Future<Map<String, dynamic>> sendAction(String action, String doorId) async{
 // the whole tree below an area, all the levels with their doors (get_tree). Used by the search
 Future<Map<String, dynamic>> getFullTree(String areaId) async {
   final Uri uri = Uri.parse("$baseUrl/get_tree?$areaId");
-  final response = await http.get(uri);
+  final response = await http.get(uri, headers: _headers);
   if (response.statusCode == 200) {
     _logger.fine("$uri -> ${response.statusCode}");
     return convert.jsonDecode(response.body);
@@ -75,7 +86,7 @@ Future<Map<String, dynamic>> getFullTree(String areaId) async {
 // all the doors inside an area (recursively), with their state and their space (get_doors)
 Future<List<AreaDoor>> getAreaDoors(String areaId) async {
   final Uri uri = Uri.parse("$baseUrl/get_doors?$areaId");
-  final response = await http.get(uri);
+  final response = await http.get(uri, headers: _headers);
   if (response.statusCode == 200) {
     _logger.fine("$uri -> ${response.body}");
     final Map<String, dynamic> decoded = convert.jsonDecode(response.body);
@@ -102,7 +113,7 @@ Future<Map<String, dynamic>> sendActionArea(String action, String areaId,
         "&action=$action&datetime=$datetime&areaId=$areaId"
         "${doorIds == null ? '' : '&doors=${doorIds.join(',')}'}",
   );
-  final response = await http.get(uri);
+  final response = await http.get(uri, headers: _headers);
   // response is NOT a Future because of await
   if (response.statusCode == 200) {
     _logger.info("$uri -> ${response.body}");
