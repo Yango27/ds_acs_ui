@@ -3,13 +3,14 @@ import 'package:acs_ui/settings/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Color family of a state label, the colors are taken from the theme (acs_theme.dart),
-// so they work in light and dark mode
+// so they work in light and dark mode. None has a border: only the buttons have it, so the
+// labels are not mistaken for buttons
 enum StateTone {
   neutral, // grey: closed and unlocked, nothing to worry about
   warning, // orange: open, unlocked shortly
   danger, // light red: locked
   alarm, // solid red: propped, it must stand out from the open doors
-  outlined, // only a border: partially locked
+  plain, // light grey: partially locked, users without permissions
 }
 
 // Text, icon and color family used to show a state in the UI.
@@ -23,31 +24,26 @@ class StateStyle {
   const StateStyle(this.labelKey, this.icon, this.tone);
 }
 
-// background and text / icon color of each tone, and the border of the outlined one
-({Color background, Color foreground, Color? border}) toneColors(
-    BuildContext context, StateTone tone) {
+// background and text / icon color of each tone
+({Color background, Color foreground}) toneColors(BuildContext context, StateTone tone) {
   final ColorScheme colors = Theme.of(context).colorScheme;
   return switch (tone) {
     StateTone.neutral => (
         background: colors.secondaryContainer,
-        foreground: colors.onSecondaryContainer,
-        border: null
+        foreground: colors.onSecondaryContainer
       ),
     StateTone.warning => (
         background: colors.tertiaryContainer,
-        foreground: colors.onTertiaryContainer,
-        border: null
+        foreground: colors.onTertiaryContainer
       ),
     StateTone.danger => (
         background: colors.errorContainer,
-        foreground: colors.onErrorContainer,
-        border: null
+        foreground: colors.onErrorContainer
       ),
-    StateTone.alarm => (background: colors.error, foreground: colors.onError, border: null),
-    StateTone.outlined => (
-        background: Colors.transparent,
-        foreground: colors.onSurface,
-        border: colors.onSurface
+    StateTone.alarm => (background: colors.error, foreground: colors.onError),
+    StateTone.plain => (
+        background: colors.surfaceContainerHighest,
+        foreground: colors.onSurface
       ),
   };
 }
@@ -82,7 +78,7 @@ const Map<String, StateStyle> areaStateStyles = {
   "open": StateStyle("area.open", Icons.warning_amber, StateTone.warning),
   "locked": StateStyle("area.locked", Icons.lock, StateTone.danger),
   "unlocked": StateStyle("area.unlocked", Icons.lock_open, StateTone.neutral),
-  "partial": StateStyle("area.partial", Icons.indeterminate_check_box, StateTone.outlined),
+  "partial": StateStyle("area.partial", Icons.indeterminate_check_box, StateTone.plain),
   "no_doors": StateStyle("area.no_doors", Icons.block, StateTone.neutral),
 };
 
@@ -130,8 +126,7 @@ class StateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ({Color background, Color foreground, Color? border}) colors =
-        toneColors(context, style.tone);
+    final ({Color background, Color foreground}) colors = toneColors(context, style.tone);
     final TextTheme text = Theme.of(context).textTheme;
     return Container(
       padding: compact
@@ -140,7 +135,6 @@ class StateChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.background,
         borderRadius: BorderRadius.circular(compact ? 6 : 8),
-        border: colors.border == null ? null : Border.all(color: colors.border!),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

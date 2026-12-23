@@ -127,8 +127,8 @@ class AreaSummaryCard extends StatelessWidget {
               child: DoorsCount(locked: area.doorsLocked, total: area.doorsTotal),
             ),
           const SizedBox(height: 12),
+          // one next to the other, so they are seen as the two options of the same thing
           Wrap(
-            alignment: WrapAlignment.spaceEvenly,
             spacing: 8,
             runSpacing: 8,
             children: <Widget>[
@@ -152,7 +152,8 @@ class AreaSummaryCard extends StatelessWidget {
 
 // Count of the doors of an area with icons and numbers instead of a sentence:
 //   [door] 4   [lock] 3   [open lock] 1
-// with the same colors as the labels of the states (red locked, grey unlocked). A long press
+// with the same colors as the labels of the states (red locked, grey unlocked) and, like
+// them, without a border, so they don't look like buttons. A long press
 // (or the mouse over it) shows the sentence, e.g. "3 of 4 doors locked"
 class DoorsCount extends StatelessWidget {
   final int locked;
@@ -167,8 +168,8 @@ class DoorsCount extends StatelessWidget {
       message: trf(context, 'summary.doors', {'locked': '$locked', 'total': '$total'}),
       child: Row(
         children: <Widget>[
-          _count(context, Icons.door_front_door, total, Colors.transparent, colors.onSurface,
-              border: colors.outline),
+          _count(context, Icons.door_front_door, total, colors.surfaceContainerHighest,
+              colors.onSurface),
           const SizedBox(width: 8),
           _count(context, Icons.lock, locked, colors.errorContainer, colors.onErrorContainer),
           const SizedBox(width: 8),
@@ -180,14 +181,12 @@ class DoorsCount extends StatelessWidget {
   }
 
   // a pill with an icon and a number
-  Widget _count(BuildContext context, IconData icon, int n, Color background, Color foreground,
-      {Color? border}) {
+  Widget _count(BuildContext context, IconData icon, int n, Color background, Color foreground) {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(8),
-        border: border == null ? null : Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -306,8 +305,7 @@ class DoorCard extends StatelessWidget {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final StateStyle style = doorStyle(door.state, door.closed);
-    final ({Color background, Color foreground, Color? border}) tone =
-        toneColors(context, style.tone);
+    final ({Color background, Color foreground}) tone = toneColors(context, style.tone);
     final bool locked = door.state == "locked";
     return Container(
       decoration: outlinedCard(context),
@@ -353,7 +351,6 @@ class DoorCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Wrap(
-              alignment: WrapAlignment.spaceEvenly,
               spacing: 8,
               runSpacing: 8,
               children: <Widget>[

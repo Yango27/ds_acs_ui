@@ -74,17 +74,34 @@ const ColorScheme _darkScheme = ColorScheme(
   inversePrimary: Color(0xFF5E5E5E),
 );
 
+const Size _buttonSize = Size(64, 48);
+const TextStyle _buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.bold);
+
 ThemeData acsTheme(Brightness brightness) {
   final ColorScheme colors = brightness == Brightness.dark ? _darkScheme : _lightScheme;
   return ThemeData(
     colorScheme: colors,
     useMaterial3: true,
     scaffoldBackgroundColor: colors.surface,
-    // outlined buttons of the prototype: grey border and grey text
+    // Buttons that stand out from the labels of the states (StateChip), which are also rounded
+    // boxes with an icon and a text: bigger, with bold text and a shadow. The main one is
+    // solid, the secondary one (e.g. unlock) has a thick border of the same color
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: _buttonSize,
+        textStyle: _buttonText,
+        elevation: 3,
+      ),
+    ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: colors.onSurfaceVariant,
-        side: BorderSide(color: colors.outline),
+        minimumSize: _buttonSize,
+        textStyle: _buttonText,
+        elevation: 3,
+        shadowColor: colors.shadow, // transparent by default in the outlined buttons
+        backgroundColor: colors.surfaceContainerLowest,
+        foregroundColor: colors.primary,
+        side: BorderSide(color: colors.primary, width: 2),
       ),
     ),
     dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),

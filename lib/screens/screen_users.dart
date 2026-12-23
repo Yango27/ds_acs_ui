@@ -96,7 +96,7 @@ class ScreenUsers extends StatelessWidget {
   Widget _groupHeader(BuildContext context, UserGroupInfo group, DateTime now) {
     final StateStyle status;
     if (!group.hasPermissions) {
-      status = const StateStyle('users.none', Icons.block, StateTone.outlined);
+      status = const StateStyle('users.none', Icons.block, StateTone.plain);
     } else if (group.inSchedule(now)) {
       status = const StateStyle('users.in_schedule', Icons.check_circle_outline, StateTone.neutral);
     } else {

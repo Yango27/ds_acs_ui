@@ -172,7 +172,7 @@ void _showErrorDialog(BuildContext context,
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(tr(context, 'ok')),
           ),

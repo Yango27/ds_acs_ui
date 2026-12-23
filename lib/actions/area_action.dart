@@ -250,7 +250,7 @@ class _AreaActionDialogState extends State<_AreaActionDialog> {
           onPressed: () => Navigator.of(context).pop(), // null: cancelled
           child: Text(tr(context, 'cancel')),
         ),
-        TextButton(
+        FilledButton(
           // disabled if no door is checked
           onPressed: _selected.isEmpty
               ? null
